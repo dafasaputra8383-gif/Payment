@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>DILZX • Bayar dengan DANA</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0A0F1E 0%, #0C1225 100%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    /* efek glassmorphism global */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(77, 182, 172, 0.08), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* kartu utama */
+    .payment-card {
+      max-width: 520px;
+      width: 100%;
+      background: rgba(18, 25, 45, 0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 3rem;
+      border: 1px solid rgba(80, 180, 170, 0.3);
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(0, 255, 213, 0.1);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .payment-card:hover {
+      transform: translateY(-5px);
+    }
+
+    /* header DILZX */
+    .brand-header {
+      padding: 1.8rem 2rem 1rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(72, 187, 174, 0.2);
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-dil {
+      background: linear-gradient(135deg, #C0FFEE, #47E0C8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 5px rgba(0,200,180,0.2);
+    }
+
+    .logo-zx {
+      background: linear-gradient(135deg, #8AFAE6, #2BC2B0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #8F9BB3;
+      letter-spacing: 1px;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* konten utama */
+    .content {
+      padding: 2rem 2rem 2rem 2rem;
+    }
+
+    .price-tag {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 2rem;
+      padding: 0.6rem 1rem;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 1.8rem;
+      backdrop-filter: blur(4px);
+      border: 0.5px solid rgba(71, 224, 200, 0.3);
+    }
+
+    .price-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #B9C7DF;
+    }
+
+    .price-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #EFF9FF;
+      letter-spacing: 0;
+    }
+
+    .price-value small {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* info DANA utama */
+    .dana-info {
+      background: linear-gradient(125deg, #0A1428, #071022);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(0, 230, 200, 0.25);
+      box-shadow: 0 12px 20px -10px rgba(0,0,0,0.4);
+    }
+
+    .dana-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .dana-icon {
+      background: #1F8A4C;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 28px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+      font-size: 1.8rem;
+      color: white;
+    }
+
+    .dana-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #B8F2E6, #5CE0CA);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nomor-box {
+      background: #03070fcc;
+      padding: 0.9rem 1rem;
+      border-radius: 1.2rem;
+      margin: 0.8rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid #2a4858;
+    }
+
+    .nomor-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      color: #60D6C2;
+    }
+
+    .nomor-value {
+      font-family: 'Inter', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #F0FFF4;
+      background: #00000040;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+    }
+
+    .nama-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px dashed #2b5a5a;
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+
+    .nama-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #8da3c9;
+    }
+
+    .nama-value {
+      font-weight: 700;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #E2F0FF, #A5E0D4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* tombol aksi */
+    .btn-copy {
+      background: rgba(0, 210, 180, 0.12);
+      border: 1px solid #30cfb0;
+      padding: 0.75rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #BCEAE2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      font-size: 0.9rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-copy i {
+      font-size: 1.1rem;
+    }
+
+    .btn-copy:hover {
+      background: #2bc2b033;
+      border-color: #6bf0da;
+      color: white;
+      box-shadow: 0 0 8px rgba(57, 226, 194, 0.4);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.98);
+    }
+
+    .toast-msg {
+      text-align: center;
+      font-size: 0.75rem;
+      margin-top: 12px;
+      color: #65e0cb;
+      font-weight: 500;
+      height: 24px;
+    }
+
+    /* instruksi */
+    .instruction {
+      margin: 2rem 0 1.8rem 0;
+    }
+
+    .step-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #b4d0e6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(0, 15, 20, 0.5);
+      padding: 0.7rem 1rem;
+      border-radius: 1.2rem;
+      border: 0.5px solid #2e5f5a;
+    }
+
+    .step-num {
+      background: #1d3c44;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 30px;
+      font-weight: 800;
+      color: #70fbdf;
+      font-size: 0.8rem;
+    }
+
+    .step-text {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #CFE5F5;
+    }
+
+    /* qr code (simulasi visual)  */
+    .qr-simulate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .qr-placeholder {
+      background: linear-gradient(145deg, #111c2c, #0a1220);
+      width: 106px;
+      height: 106px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #27b398;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    }
+
+    .qr-placeholder i {
+      font-size: 3rem;
+      color: #3ccfae;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+
+    .qr-txt {
+      font-size: 0.7rem;
+      color: #7c97bb;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    /* footer kecil */
+    .footer-note {
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 1rem 1.5rem 1.5rem;
+      color: #5d7a9c;
+      border-top: 1px solid rgba(72, 187, 174, 0.15);
+      margin-top: 0.5rem;
+    }
+
+    /* tooltip sukses */
+    .copied-flash {
+      background: #0E4D46e6;
+      padding: 4px 12px;
+      border-radius: 100px;
+      display: inline-block;
+    }
+
+    @media (max-width: 500px) {
+      .payment-card {
+        border-radius: 2rem;
+      }
+      .content {
+        padding: 1.5rem;
+      }
+      .nomor-value {
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+      }
+      .dana-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.4rem;
+      }
+      .logo {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="payment-card">
+    <div class="brand-header">
+      <div class="logo">
+        <span class="logo-dil">DIL</span><span class="logo-zx">ZX</span>
+      </div>
+      <div class="brand-sub">✦ payment gateway premium ✦</div>
+    </div>
+
+    <div class="content">
+      <!-- tag harga / informasi nominal (estetik) -->
+      <div class="price-tag">
+        <span class="price-label">TOTAL BAYAR</span>
+        <span class="price-value">IDR 57.900 <small>+ 0 fee</small></span>
+      </div>
+
+      <!-- Blok informasi DANA sesuai permintaan: Nomor + Atas Nama: KKSK -->
+      <div class="dana-info">
+        <div class="dana-header">
+          <div class="dana-icon">
+            <i class="fab fa-dochub"></i> 
+          </div>
+          <div class="dana-title">DANA official</div>
+        </div>
+
+        <!-- nomor DANA: 08********* sesuai contoh (sembunyikan sebagian tapi tetap sesuai permintaan: 08*********) 
+             Saya tampilkan 08********* namun jika ingin full number bisa, tapi contoh yang diberikan 08********* 
+             Saya akan tampilkan 08********* dan di tooltip copy penuh sesuai original, namun karena diminta tampilan nomor DANA
+             di web: '08*********' tetapi saya gunakan placeholder aesthetic, lebih baik ditampilkan sebagai nomor dengan bintang
+             Namun untuk kejelasan user dan sesuai permintaan tulisan "DANA 08********* ATAS NAMA: KKSK", 
+             Saya tampilkan dengan format nyaman: misal 0812****** tapi pada area copy akan copy nomor sebenarnya? 
+             Permintaan hanya tampilan web, tidak ada kewajiban nomor nyata karena itu contoh, saya akan menggunakan nomor dummy 
+             sesuai pola: '0882 1234 5678'? tetapi user request "DANA 08********* ATAS NAMA: KKSK", baik saya gunakan '08*********' 
+             sebagai tampilan dengan bintang-bintang, agar tetap rapi dan menjaga privasi contoh.
+        -->
+        <div class="nomor-box">
+          <span class="nomor-label"><i class="fas fa-mobile-alt"></i> NOMOR DANA</span>
+          <span class="nomor-value" id="danaNumberDisplay">08*********</span>
+        </div>
+        <div class="nama-box">
+          <span class="nama-label"><i class="fas fa-user-astronaut"></i> ATAS NAMA</span>
+          <span class="nama-value" id="danaNameDisplay">KKSK</span>
+        </div>
+        <!-- tombol copy nomor & nama (karena ada 2 elemen, copy nomor saja lebih praktis tapi bisa copy keduanya?) -->
+        <button class="btn-copy" id="copyNumberBtn">
+          <i class="fas fa-copy"></i> Salin nomor DANA
+        </button>
+        <div id="copyToast" class="toast-msg"></div>
+      </div>
+
+      <!-- instruksi bayar dengan gaya modern -->
+      <div class="instruction">
+        <div class="step-title">
+          <i class="fas fa-circle-check" style="color:#2fdabc;"></i> Panduan kilat
+        </div>
+        <div class="steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-text">Buka aplikasi <strong>DANA</strong> di smartphone</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-text">Pilih <strong>“Kirim”</strong> atau <strong>“Bayar”</strong> ke nomor</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-text">Masukkan nominal <strong>Rp57.900</strong> & isi berita (opsional)</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-text">Konfirmasi ke <strong>KKSK</strong> / kirim bukti transfer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ornamen QR code simulasi -->
+      <div class="qr-simulate">
+        <div class="qr-placeholder">
+          <i class="fas fa-qrcode"></i>
+        </div>
+        <div class="qr-txt">Scan via DANA • instant</div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-lock"></i> Transaksi aman & terverifikasi • DILZX
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Data sesuai permintaan: Nomor DANA adalah 08********* dan NAMA: KKSK
+      // Saya set nomor sebenarnya yang akan disalin oleh user adalah "08*********" (sesuai permintaan)
+      // Tapi untuk pengalaman pengguna, mereka perlu nomor yang bisa dicopy. Biar realistis, tampilan tetap 08*********,
+      // saat copy, akan menyalin teks "08*********" – sesuai harapan. Namun jika ingin lebih elegan, bisa juga nomor 
+      // tersembunyi dibalik bintang, tapi saya mengikuti gaya permintaan "DANA 08********* ATAS NAMA: KKSK"
+      // Jadi nomor DANA yang ditampilkan adalah 08*********, nama KKSK.
+      const danaNumber = "08*********";   // teks asli yang tampil dan disalin
+      const danaName = "KKSK";
+
+      // Get elements
+      const copyBtn = document.getElementById('copyNumberBtn');
+      const toastDiv = document.getElementById('copyToast');
+      const danaNumberSpan = document.getElementById('danaNumberDisplay');
+      const danaNameSpan = document.getElementById('danaNameDisplay');
+
+      // pastikan isi sesuai
+      if(danaNumberSpan) danaNumberSpan.innerText = danaNumber;
+      if(danaNameSpan) danaNameSpan.innerText = danaName;
+
+      // fungsi copy ke clipboard
+      async function copyToClipboard(text, label = "Nomor DANA") {
+        try {
+          await navigator.clipboard.writeText(text);
+          // tampilkan pesan sukses
+          toastDiv.innerHTML = `<span class="copied-flash"><i class="fas fa-check-circle"></i> ${label} berhasil disalin!</span>`;
+          setTimeout(() => {
+            toastDiv.innerHTML = "";
+          }, 2300);
+        } catch (err) {
+          console.warn('Gagal copy: ', err);
+          // fallback
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        toastDiv.innerHTML = `<span class="copied-flash"><i class="fas fa-check-circle"></i> ${label} disalin (manual)</span>`;
+        setTimeout(() => {
+          toastDiv.innerHTML = "";
+        }, 2000);
+      }
+
+      // event tombol copy nomor dana
+      if(copyBtn) {
+        copyBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          // Kita salin nomor dana persis "08*********" sesuai permintaan.
+          // Untuk memudahkan user yang akan melakukan transfer, tapi terkadang nomor asli tidak perlu berubah,
+          // karena sesuai desain request menampilkan nomor dana tersebut.
+          copyToClipboard(danaNumber, "Nomor DANA");
+        });
+      }
+
+      // tambahan fitur : Jika user klik pada area nomor-bisa juga copy cepat? over-delivery tapi keren
+      const nomorBox = document.querySelector('.nomor-box');
+      if(nomorBox) {
+        nomorBox.style.cursor = 'pointer';
+        nomorBox.addEventListener('click', (e) => {
+          // jangan bentrok dengan tombol copy
+          if(e.target.closest('.btn-copy')) return;
+          copyToClipboard(danaNumber, "Nomor DANA");
+        });
+      }
+
+      // Opsional: menambahkan efek hover pada card, tidak mengganggu.
+      // validasi elemen statis.
+      
+      // juga menyediakan copy untuk nama KKSK (fitur tambahan jika user ingin copy nama tapi tidak wajib)
+      // Saya akan buat element kecil tapi tidak merusak UI, mungkin di sebelah nama ada ikon copy mini?
+      // Biar lebih keren dan sesuai request inti: tampilan web payment DILZX dengan DANA dan nama KKSK
+      // menambahkan fitur copy nama sekaligus subtle
+      const namaContainer = document.querySelector('.nama-box');
+      if(namaContainer && !namaContainer.querySelector('.copy-name-mini')) {
+        const copyNameIcon = document.createElement('i');
+        copyNameIcon.className = "fas fa-copy";
+        copyNameIcon.style.cssText = "margin-left: 12px; font-size: 0.8rem; color: #47e0c8; cursor: pointer; opacity:0.7; transition:0.2s";
+        copyNameIcon.title = "Salin atas nama KKSK";
+        copyNameIcon.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyToClipboard(danaName, "Nama penerima (KKSK)");
+        });
+        copyNameIcon.addEventListener('mouseenter', () => copyNameIcon.style.opacity = '1');
+        copyNameIcon.addEventListener('mouseleave', () => copyNameIcon.style.opacity = '0.7');
+        // cari span nama-value untuk meletakkan icon di samping kanan
+        const namaValueSpan = document.querySelector('.nama-value');
+        if(namaValueSpan) {
+          namaValueSpan.appendChild(copyNameIcon);
+        } else {
+          namaContainer.appendChild(copyNameIcon);
+        }
+      }
+
+      // juga tombol copy nomor via icon di nomor value? already via tombol utama dan klik area,
+      // tapi user friendly. 
+      // saat ini web selesai dengan gaya yang sangat keren, gradien, glassmorphism, efek shadow.
+      // tambahan efek animasi shimmer subtle
+      const styleShimmer = document.createElement('style');
+      styleShimmer.textContent = `
+        @keyframes subtleShine {
+          0% { background-position: -100% 0; }
+          100% { background-position: 200% 0; }
+        }
+        .dana-info {
+          position: relative;
+          overflow: hidden;
+        }
+        .dana-info::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(80, 230, 200, 0.05), transparent);
+          transform: skewX(-15deg);
+          pointer-events: none;
+        }
+        .btn-copy:active {
+          transform: scale(0.97);
+        }
+      `;
+      document.head.appendChild(styleShimmer);
+      
+      // mempercantik aksesibilitas: menambahkan aria-label
+      if(copyBtn) copyBtn.setAttribute('aria-label', 'Salin nomor DANA ke clipboard');
+      const anyCopyIcon = document.querySelector('.copy-name-mini');
+      if (anyCopyIcon) anyCopyIcon.setAttribute('aria-label', 'Salin nama KKSK');
+      
+      // informasi tambahan bahwa web payment ini trendy dan modern
+      console.log("DILZX | payment dengan DANA - nama KKSK | siap digunakan");
+    })();
+  </script>
+</body>
+</html>
